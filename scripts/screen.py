@@ -24,7 +24,7 @@ from datetime import datetime, timezone
 
 BASE = "https://api.bringyour.com"
 HERE = os.path.dirname(os.path.abspath(__file__))
-CREDS = os.path.join(HERE, "creds.json")
+CREDS = os.path.join(HERE, os.environ.get("CREDS_FILE", "creds.json"))
 CANDS = os.path.join(HERE, "candidates.json")
 RESULTS = os.path.join(HERE, "screen-results.json")
 LOG = os.path.join(HERE, "screen-log.jsonl")
@@ -172,7 +172,7 @@ def cleanup_proxies():
 
 BLOCKED = "__GATE_BLOCKED__"
 
-def egress_ip(proxy_host, http_port, auth_token, timeout=90):
+def egress_ip(proxy_host, http_port, auth_token, timeout=35):
     try:
         out = subprocess.run(
             ["curl", "-s", "-v", "-m", str(timeout), "--proxy", f"http://{proxy_host}:{http_port}",
@@ -181,8 +181,8 @@ def egress_ip(proxy_host, http_port, auth_token, timeout=90):
         err = out.stderr or ""
         if "Other TCP" in err or "turned off for this assistant" in err:
             return BLOCKED
-        if out.returncode == 28:  # curl timeout: likely approval held the connection
-            return BLOCKED
+        if out.returncode == 28:
+            return None  # plain timeout = unstable candidate, not a gate
         return json.loads(out.stdout)["ip"]
     except Exception:
         return None
