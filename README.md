@@ -38,6 +38,8 @@
 | 扩容 | ≤35 | ≤35 | ≤85 | 日常 + 账号兜底 |
 | 超低端 | ≤50 | ≤50 | ≤90 | 只借道，账号活不走 |
 
+CF 系数一门只能在真人浏览器里测：脚本侧 IPPure 接口不返回 CF 分数，浏览器经代理打开 IPPure 页也常被重置。脚本测不到时记「查不到」待手机补测，绝不因此判脏或降档；其余三门脚本可全自动。
+
 铁律：**槽位空着等，也不降标准凑数。** 速度只在同档内排序，不拿速度换纯净。终选多站交叉验证（ASN 归属、真人流量比、泄漏检测），单站分数不算数。
 
 ## 订阅：一份订阅，三种活法
@@ -79,15 +81,25 @@
 
 1. 跑 `./setup.sh` 检查环境、装 sing-box。
 2. 把 `SKILL.md` 装进你的 Agent，或当操作手册读。
-3. 住宅层：复制 `scripts/creds-template.json` 为自己的凭据文件（`chmod 600`），按 SKILL.md 流程跑 `scripts/screen.py` 筛出口。
-4. 入口层：把 `relay-entry/` 推到你的 GitHub，部署到任意免费 PaaS，设 `CONFIG_URL` 指向你的线路配置 JSON。
+3. 住宅层：URnetwork 登录新账号，点一次 **Copy Auth Code** 交给 `scripts/intake.py credsN.json`（代码 5 分钟过期、连点作废上一个，一次只交一个账号），换得长期 key 存凭据文件（`chmod 600`）。然后枚举池子、逐个过门、钉死终选：
+   `enum_country.py`（或国家级枚举）→ `CREDS_FILE=credsN.json screen_safe.py <enum.json> <CC> <N> <results.json>` → `finalize_one.py <results.json> <exit_ip> line-<tag>.json`（3+3 稳定 + 25MB 测速）。
+4. 入口层：`relay-cf/worker.js` 部署到 Cloudflare 并绑自有域名，`relay-cf/config-worker.js` 私有托管线路配置；或把 `relay-entry/` 部署到任意免费 PaaS 作第二入口。两入口都用 `CONFIG_URL` + `CONFIG_TOKEN` 拉配置，5 分钟热更新。
 5. 机房层：按 `references/platform-ledger-template.md` 建台账，验收过 `references/acceptance-checklist.md` 才算交付。
 
 ## 目录
 
 ```
 SKILL.md                        技能本体（Agent 操作手册）
-scripts/                        住宅出口筛选/巡逻/配置生成脚本
+scripts/
+  intake.py                     Auth Code 交接 -> 长期 key（凭据文件 600）
+  enum_country.py               按城市/国家枚举志愿者池（只读）
+  screen_safe.py + gates.py     四门筛选（只删自己建的 proxy）
+  finalize_one.py               终选钉死：3+3 稳定 + 25MB 测速
+  patrol.py                     出口/入口巡逻（健康静默，异常才报）
+  gen_subscription.py           三组订阅 + edgetunnel 节点行生成
+relay-cf/
+  worker.js                     CF Workers 中继入口（绑自有域名）
+  config-worker.js              私有线路配置镜像（token 头校验）
 relay-entry/                    中转入口 app（Node + ws，VLESS-over-WS）
 references/
   platform-ledger-template.md   平台台账模板（在役/试打/判死）
@@ -109,6 +121,8 @@ free-home-line (家宽自由, "residential-line freedom") is a zero-budget playb
 MIT
 
 ## 实测结论（2026-12-15）
+
+现状：美国（AT&T 住宅，IPPure 5）、香港（HGC 住宅，IPPure 6）、英国（BT 住宅，IPPure 18，15Mbps）三线已钉死，每线双入口（CF 自有域名 + 免费 PaaS），30 分钟巡逻中；德国筛选中。
 
 - **入口域名**：`*.workers.dev` 在中国大陆经常 Timeout，中继 Worker 必须绑自有域名（如 `relay.<你的域名>`），并可接优选 IP。Hostly 等免费 PaaS 可作第二入口。
 - **配置镜像**：`relay-cf/config-worker.js` 私有托管线路配置（`x-config-token` 头校验），中继入口用 `CONFIG_URL` + `CONFIG_TOKEN` 拉取，5 分钟热更新；配置含上游 token 主机名，永不进公开仓库。
