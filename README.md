@@ -122,7 +122,7 @@ MIT
 
 ## 实测结论（2026-12-15）
 
-现状：美国（AT&T，IPPure 5）、香港（HGC，IPPure 6）、英国（BT，IPPure 18，15Mbps）、德国（Telekom，IPPure 0）、泰国（True，IPPure 4，6Mbps）五线已钉死，每线双入口（CF 自有域名 + 免费 PaaS），30 分钟巡逻中。法国池子虽大（1700+）但 88 个候选零住宅、全是机房志愿者；日本仅 1 个志愿者，池子涨到 10 个再开线。
+现状：七条线已钉死，每线双入口（CF 自有域名 + 免费 PaaS），30 分钟巡逻中——美国×3（AT&T IPPure 5 / AT&T IPPure 5 / Comcast IPPure 5）、香港（HGC，IPPure 6）、英国（BT，IPPure 18，15Mbps）、德国（Telekom，IPPure 0）、泰国（True，IPPure 4，6Mbps）。法国池子虽大（1700+）但 88 个候选零住宅；瑞典/西班牙同样零住宅，全是机房志愿者刷池；日本仅 1 个志愿者，池子涨到 10 个再开线。
 
 - **入口域名**：`*.workers.dev` 在中国大陆经常 Timeout，中继 Worker 必须绑自有域名（如 `relay.<你的域名>`），并可接优选 IP。Hostly 等免费 PaaS 可作第二入口。
 - **配置镜像**：`relay-cf/config-worker.js` 私有托管线路配置（`x-config-token` 头校验），中继入口用 `CONFIG_URL` + `CONFIG_TOKEN` 拉取，5 分钟热更新；配置含上游 token 主机名，永不进公开仓库。
