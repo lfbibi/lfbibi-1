@@ -122,10 +122,10 @@ MIT
 
 ## 实测结论（2026-12-15）
 
-现状：美国（AT&T 住宅，IPPure 5）、香港（HGC 住宅，IPPure 6）、英国（BT 住宅，IPPure 18，15Mbps）三线已钉死，每线双入口（CF 自有域名 + 免费 PaaS），30 分钟巡逻中；德国筛选中。
+现状：美国（AT&T，IPPure 5）、香港（HGC，IPPure 6）、英国（BT，IPPure 18，15Mbps）、德国（Telekom，IPPure 0）、泰国（True，IPPure 4，6Mbps）五线已钉死，每线双入口（CF 自有域名 + 免费 PaaS），30 分钟巡逻中。法国池子虽大（1700+）但 88 个候选零住宅、全是机房志愿者；日本仅 1 个志愿者，池子涨到 10 个再开线。
 
 - **入口域名**：`*.workers.dev` 在中国大陆经常 Timeout，中继 Worker 必须绑自有域名（如 `relay.<你的域名>`），并可接优选 IP。Hostly 等免费 PaaS 可作第二入口。
 - **配置镜像**：`relay-cf/config-worker.js` 私有托管线路配置（`x-config-token` 头校验），中继入口用 `CONFIG_URL` + `CONFIG_TOKEN` 拉取，5 分钟热更新；配置含上游 token 主机名，永不进公开仓库。
-- **各国志愿者池实况**（URnetwork 免费档）：美国池最大、住宅多；德国/英国次之（英国 BT 住宅实测 15Mbps）；香港有住宅但带宽小（约 1Mbps）；新加坡多为 Oracle 机房志愿者，零住宅；日本仅 1 个志愿者且超时。池子每天变，筛前先枚举。
+- **各国志愿者池实况**（URnetwork 免费档）：美国池最大、住宅多；德国/英国次之（英国 BT 住宅实测 15Mbps，德国 60 个里仅 1 个 Telekom 住宅 IPPure 0）；香港有住宅但带宽小（约 1Mbps）；泰国 True/AIS 住宅纯净且近；法国池子第二大却零住宅；新加坡多为 Oracle 机房志愿者，零住宅；日本仅 1 个志愿者且超时。池子每天变，筛前先枚举。
 - **筛选纪律**：国家码大小写对齐（`HK` 非 `hk`）；一账号一出口，换线先删旧 proxy 释放名额；出口会掉线，`scripts/patrol.py` 每 30 分钟巡逻，漂移/掉线重筛同国候选、更新配置与订阅。
 - **订阅生成**：`scripts/gen_subscription.py` 从私有线路配置生成三组订阅（速度优先/账号优选/全部家宽）与 edgetunnel 节点行，输出含 UUID，勿公开。
